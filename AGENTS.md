@@ -1,6 +1,6 @@
 # 프로젝트 합의 사항
 
-- React + Vite, Node.js 기반 도구를 사용합니다.
+- React + Vite, Node.js 24 LTS 기반 도구를 사용합니다.
 - 애플리케이션 코드는 JavaScript/JSX로 작성합니다. TypeScript로 전환하지 않습니다.
 - 패키지는 pnpm으로 관리하고 pnpm-lock.yaml을 유지합니다. npm/yarn lockfile을 추가하지 않습니다.
 - CSS 라이브러리는 사용자가 추천 목록에서 선택한 뒤 설치합니다.

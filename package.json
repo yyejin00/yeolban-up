@@ -5,13 +5,15 @@
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": {
-    "node": ">=22.12.0"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:client": "vite build",
+    "build:html": "vite build --ssr src/entry-prerender.jsx --outDir .prerender",
+    "build": "pnpm build:client && pnpm build:html && node scripts/prerender.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
