@@ -1,17 +1,31 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import moktakImage from './assets/moktak.webp';
 import './App.css';
 
 function App() {
   const [count, setCount] = useState(0);
+  const audioRef = useRef(null);
+
+  function handleMoktakClick() {
+    setCount((previousCount) => previousCount + 1);
+
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.currentTime = 0;
+    audio.play().catch((error) => {
+      console.error('목탁 소리를 재생하지 못했습니다.', error);
+    });
+  }
 
   return (
     <main className="welcome">
+      <audio ref={audioRef} src="/moctak.wav" preload="auto" />
       <button
         className="welcome__moktak-button"
         type="button"
         aria-label="목탁 두드리기"
-        onClick={() => setCount((previousCount) => previousCount + 1)}
+        onClick={handleMoktakClick}
       >
         <img
           className="welcome__symbol"
