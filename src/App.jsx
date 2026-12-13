@@ -1,13 +1,25 @@
 import { useRef, useState } from 'react';
 import moktakImage from './assets/moktak.webp';
 import './App.css';
+import Yeomju from './Yeomju.jsx';
 
 function App() {
+  const [mode, setMode] = useState('moktak');
+  const [beadCount, setBeadCount] = useState(0);
   const [count, setCount] = useState(0);
   const audioRef = useRef(null);
+  const moktakRef = useRef(null);
 
   function handleMoktakClick() {
     setCount((previousCount) => previousCount + 1);
+
+    const pulse = moktakRef.current?.getAnimations?.().find(
+      (animation) => animation.animationName === 'pulse',
+    );
+    if (pulse) {
+      pulse.currentTime = 0;
+      pulse.play();
+    }
 
     const audio = audioRef.current;
     if (!audio) return;
@@ -20,27 +32,38 @@ function App() {
 
   return (
     <main className="welcome">
-      <audio ref={audioRef} src="/moctak.wav" preload="auto" />
-      <button
-        className="welcome__moktak-button"
-        type="button"
-        aria-label="목탁 두드리기"
-        onClick={handleMoktakClick}
-      >
-        <img
-          className="welcome__symbol"
-          src={moktakImage}
-          alt="연한 갈색 나무 목탁"
-          width="160"
-          height="160"
-          decoding="async"
-          draggable={false}
-        />
-      </button>
+      <div className="mode-switch" role="group" aria-label="활동 선택">
+        <button type="button" aria-pressed={mode === 'moktak'} onClick={() => setMode('moktak')}>목탁</button>
+        <button type="button" aria-pressed={mode === 'yeomju'} onClick={() => setMode('yeomju')}>염주</button>
+      </div>
+      {mode === 'yeomju' ? (
+        <Yeomju count={beadCount} onRoll={(steps) => setBeadCount((n) => n + steps)} />
+      ) : (
+        <>
+          <audio ref={audioRef} src="/moctak.wav" preload="auto" />
+          <button
+            className="welcome__moktak-button"
+            type="button"
+            aria-label="목탁 두드리기"
+            onClick={handleMoktakClick}
+          >
+            <img
+              ref={moktakRef}
+              className="welcome__symbol animate__animated animate__pulse"
+              src={moktakImage}
+              alt="연한 갈색 나무 목탁"
+              width="160"
+              height="160"
+              decoding="async"
+              draggable={false}
+            />
+          </button>
 
-      <p className="welcome__count" role="status">
-        두드린 횟수 <strong>{count}</strong>회
-      </p>
+          <p className="welcome__count" role="status">
+            두드린 횟수 <strong>{count}</strong>회
+          </p>
+        </>
+      )}
       <p className="welcome__name">열반업~</p>
       <h1>잠깐, 마음을 쉬어가요.</h1>
       <p className="welcome__description">

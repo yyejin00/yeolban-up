@@ -1,0 +1,126 @@
+import { useEffect, useRef } from 'react';
+import './Yeomju.css';
+
+const positions = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+
+export default function Yeomju({ count, onRoll }) {
+  const wheel = useRef(null);
+  const roll = useRef(null);
+
+  useEffect(() => {
+    roll.current = onRoll;
+  }, [onRoll]);
+
+  useEffect(() => {
+    const element = wheel.current;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let pointer = null;
+    let startY = 0;
+    let moved = false;
+    let origin = 0;
+    let position = 0;
+    let selected = 0;
+    let frame;
+    let wheelDelta = 0;
+    let lastWheel = 0;
+
+    // 한 알 간격을 1로 두고 중앙을 지날 때마다 같은 배열을 재사용한다.
+    function draw(value) {
+      position = value;
+      const nearest = Math.round(value);
+      if (nearest !== selected) {
+        roll.current(Math.abs(nearest - selected));
+        selected = nearest;
+        navigator.vibrate?.(12);
+      }
+      element.style.setProperty('--offset', value - nearest);
+    }
+
+    function settle(target) {
+      cancelAnimationFrame(frame);
+      if (reducedMotion.matches) return draw(target);
+      const from = position;
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min(1, Math.max(0, (now - start) / 180));
+        draw(from + (target - from) * (1 - (1 - progress) ** 3));
+        if (progress < 1) frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    let goal = 0;
+    function step(direction) {
+      if (pointer !== null) return;
+      goal += direction;
+      settle(goal);
+    }
+
+    function startDrag(event) {
+      if (pointer !== null || event.button !== 0) return;
+      cancelAnimationFrame(frame);
+      pointer = event.pointerId;
+      element.setPointerCapture(pointer);
+      startY = event.clientY;
+      moved = false;
+      origin = position;
+    }
+    function drag(event) {
+      if (event.pointerId !== pointer) return;
+      const delta = event.clientY - startY;
+      if (Math.abs(delta) >= 5) moved = true;
+      if (moved) draw(origin + delta / element.clientHeight * 5);
+    }
+    function release(event) {
+      if (event.pointerId !== pointer) return;
+      pointer = null;
+      goal = selected;
+      if (event.type === 'pointerup' && !moved) goal += 1;
+      settle(goal);
+    }
+    function scroll(event) {
+      if (event.ctrlKey || !event.deltaY || pointer !== null) return;
+      event.preventDefault();
+      if (event.timeStamp - lastWheel > 180 || wheelDelta * event.deltaY < 0) wheelDelta = 0;
+      lastWheel = event.timeStamp;
+      wheelDelta += event.deltaMode ? Math.sign(event.deltaY) * 60 : event.deltaY;
+      if (Math.abs(wheelDelta) >= 60) {
+        step(-Math.sign(wheelDelta));
+        wheelDelta = 0;
+      }
+    }
+    function keydown(event) {
+      if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      step(event.key === 'ArrowUp' ? -1 : 1);
+    }
+    const handlers = {
+      pointerdown: startDrag, pointermove: drag, pointerup: release,
+      pointercancel: release, lostpointercapture: release, wheel: scroll, keydown,
+      click: (event) => { if (event.detail === 0) step(1); },
+    };
+    for (const [name, handler] of Object.entries(handlers)) {
+      element.addEventListener(name, handler, { passive: false });
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      for (const [name, handler] of Object.entries(handlers)) {
+        element.removeEventListener(name, handler);
+      }
+    };
+  }, []);
+
+  // TODO: 모바일 전용 배치에서는 오른손 엄지로 굴리기 쉽게 염주를 화면 오른쪽에 둔다.
+  return (
+    <section className="yeomju" aria-label="염주">
+      <button ref={wheel} type="button" className="yeomju__wheel"
+        aria-label="염주 한 알 넘기기" aria-describedby="yeomju-help">
+        {positions.map((slot) => (
+          <span key={slot} className="yeomju__bead" aria-hidden="true" />
+        ))}
+      </button>
+      <p className="welcome__count" role="status">굴린 염주 <strong>{count}</strong>알</p>
+      <p id="yeomju-help">위아래로 끌거나 휠을 굴려보세요.</p>
+    </section>
+  );
+}

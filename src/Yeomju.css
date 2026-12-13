@@ -1,0 +1,75 @@
+.yeomju__wheel {
+  --step: clamp(52px, 9svh, 88px);
+  --offset: 0;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  margin: auto;
+  width: min(70vw, 16rem);
+  height: calc(5 * var(--step));
+  background: transparent;
+  border: none;
+  padding: 0;
+  touch-action: pan-x pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.yeomju__wheel:active { cursor: grabbing; }
+.yeomju__wheel:focus-visible { outline: 2px solid #42634d; }
+.yeomju__bead {
+  --y: calc(var(--slot) + var(--offset));
+  --distance: max(var(--y), -1 * var(--y));
+  --scale: calc(1 - var(--distance) * 0.115);
+  position: absolute;
+  pointer-events: none;
+  inset: 50% auto auto 50%;
+  width: calc(var(--step) * 0.98);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) translateY(calc(var(--y) * var(--step)));
+}
+/* 현재 알의 아래쪽부터 다음 알의 위쪽까지만 꼬임줄을 그린다. */
+.yeomju__bead:not(:last-child)::before {
+  --next-y: calc(var(--y) + 1);
+  --next-distance: max(var(--next-y), -1 * var(--next-y));
+  --next-scale: calc(1 - var(--next-distance) * 0.115);
+  --gap-distance: max(var(--y) + 0.5, -1 * var(--y) - 0.5);
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 50% * var(--scale) - 0.5px);
+  height: calc(var(--step) - 50% * (var(--scale) + var(--next-scale)) + 1px);
+  width: clamp(4px, calc(var(--step) * 0.085), 7px);
+  transform: translateX(-50%);
+  border-radius: 30%;
+  background:
+    repeating-linear-gradient(145deg, #70401b55 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #996336, #edc38a 42%, #ac703c);
+  opacity: clamp(0, calc(1 - var(--gap-distance) * 0.42), 1);
+  filter: blur(calc(var(--gap-distance) * 0.65px));
+}
+.yeomju__bead::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* 원본 2172 × 724에서 중앙의 나무 구슬 한 알만 표시한다. */
+  background: url('./assets/yeomju.webp') center 48.6% / 750% auto no-repeat;
+  opacity: clamp(0, calc(1 - var(--distance) * 0.39), 1);
+  filter: blur(calc(var(--distance) * 0.95px));
+  transform: scale(var(--scale)) rotate(calc(var(--y) * 14deg));
+}
+.yeomju__bead:nth-child(1) { --slot: -4; }
+.yeomju__bead:nth-child(2) { --slot: -3; }
+.yeomju__bead:nth-child(3) { --slot: -2; }
+.yeomju__bead:nth-child(4) { --slot: -1; }
+.yeomju__bead:nth-child(5) { --slot: 0; }
+.yeomju__bead:nth-child(6) { --slot: 1; }
+.yeomju__bead:nth-child(7) { --slot: 2; }
+.yeomju__bead:nth-child(8) { --slot: 3; }
+.yeomju__bead:nth-child(9) { --slot: 4; }
+#yeomju-help {
+  margin: 0.5rem 0 0;
+  color: #58625b;
+  font-size: 0.9rem;
+}

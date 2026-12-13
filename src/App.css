@@ -1,3 +1,24 @@
+.mode-switch {
+  display: flex;
+  padding: 4px;
+  border-radius: 2rem;
+  background: #e5ede6;
+  margin-bottom: 1.25rem;
+}
+.mode-switch button {
+  min-width: 5.5rem;
+  min-height: 44px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #42634d;
+  cursor: pointer;
+}
+.mode-switch [aria-pressed="true"] {
+  background: #42634d;
+  color: white;
+  font-weight: 700;
+}
 .welcome {
   display: flex;
   min-height: 100svh;
@@ -27,6 +48,10 @@
   height: 10rem;
   object-fit: contain;
   transition: filter 140ms ease;
+}
+.welcome__symbol.animate__pulse {
+  --animate-duration: calc(1s / 4);
+  animation-play-state: paused;
 }
 .welcome__moktak-button:active .welcome__symbol {
   filter: brightness(0.78) saturate(1.3);
@@ -60,6 +85,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .welcome__symbol.animate__pulse {
+    animation-name: none;
+  }
   .welcome__symbol {
     transition: none;
   }
