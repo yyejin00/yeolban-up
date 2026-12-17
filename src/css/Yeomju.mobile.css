@@ -1,0 +1,38 @@
+@media (max-width: 600px) {
+  .yeomju {
+    /* 오른손 엄지 쪽으로 옮기되, 좁은 화면에서도 터치 영역과 여백을 확보한다. */
+    --wheel-width: clamp(84px, 100vw - 276px, 96px);
+    --shift: min(130px, calc(50vw - var(--wheel-width) / 2 - 8px));
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .yeomju__wheel {
+    --step: min(clamp(52px, 9svh, 88px), var(--wheel-width) - 4px);
+    grid-area: 1 / 1;
+    width: var(--wheel-width);
+    transform: translateX(var(--shift));
+  }
+
+  .yeomju__stats {
+    grid-area: 1 / 1;
+    justify-self: end;
+    margin: 0 calc(50% - var(--shift) + var(--wheel-width) / 2 + 1.5rem) 0 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .yeomju .welcome__count {
+    margin: 0;
+  }
+
+  .yeomju .welcome__count strong {
+    font-size: 1.5rem;
+  }
+
+  #yeomju-help {
+    grid-area: 2 / 1;
+  }
+}

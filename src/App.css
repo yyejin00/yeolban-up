@@ -62,6 +62,12 @@
   color: #58625b;
   font-variant-numeric: tabular-nums;
 }
+.welcome__speed {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  color: #42634d;
+}
 .welcome__count strong {
   color: #243329;
 }

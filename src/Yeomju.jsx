@@ -1,9 +1,12 @@
 import { useEffect, useRef } from 'react';
+import useInputRate from './useInputRate.js';
 import './Yeomju.css';
+import './css/Yeomju.mobile.css';
 
 const positions = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
 
 export default function Yeomju({ count, onRoll }) {
+  const [speed, recordRoll] = useInputRate();
   const wheel = useRef(null);
   const roll = useRef(null);
 
@@ -29,7 +32,9 @@ export default function Yeomju({ count, onRoll }) {
       position = value;
       const nearest = Math.round(value);
       if (nearest !== selected) {
-        roll.current(Math.abs(nearest - selected));
+        const steps = Math.abs(nearest - selected);
+        roll.current(steps);
+        recordRoll(steps);
         selected = nearest;
         navigator.vibrate?.(12);
       }
@@ -74,8 +79,7 @@ export default function Yeomju({ count, onRoll }) {
     function release(event) {
       if (event.pointerId !== pointer) return;
       pointer = null;
-      goal = selected;
-      if (event.type === 'pointerup' && !moved) goal += 1;
+      goal = event.type === 'pointerup' && !moved ? goal + 1 : selected;
       settle(goal);
     }
     function scroll(event) {
@@ -108,9 +112,8 @@ export default function Yeomju({ count, onRoll }) {
         element.removeEventListener(name, handler);
       }
     };
-  }, []);
+  }, [recordRoll]);
 
-  // TODO: 모바일 전용 배치에서는 오른손 엄지로 굴리기 쉽게 염주를 화면 오른쪽에 둔다.
   return (
     <section className="yeomju" aria-label="염주">
       <button ref={wheel} type="button" className="yeomju__wheel"
@@ -119,7 +122,10 @@ export default function Yeomju({ count, onRoll }) {
           <span key={slot} className="yeomju__bead" aria-hidden="true" />
         ))}
       </button>
-      <p className="welcome__count" role="status">굴린 염주 <strong>{count}</strong>알</p>
+      <div className="yeomju__stats">
+        <p className="welcome__count" role="status">굴린 염주 <strong>{count}</strong>알</p>
+        <p className="welcome__speed">굴림 속도 · 초당 {speed}알</p>
+      </div>
       <p id="yeomju-help">위아래로 끌거나 휠을 굴려보세요.</p>
     </section>
   );
