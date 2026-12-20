@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react';
 import useInputRate from './useInputRate.js';
+import beadSound from './assets/yeomju.wav';
 import './Yeomju.css';
 import './css/Yeomju.mobile.css';
 
 const positions = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
 
-export default function Yeomju({ count, onRoll }) {
+export default function Yeomju({ count, onRoll, muted }) {
   const [speed, recordRoll] = useInputRate();
   const wheel = useRef(null);
   const roll = useRef(null);
+  const soundPool = useRef(null);
 
   useEffect(() => {
     roll.current = onRoll;
@@ -16,6 +18,17 @@ export default function Yeomju({ count, onRoll }) {
 
   useEffect(() => {
     const element = wheel.current;
+    // 연속으로 굴릴 때 앞 구슬의 잔향이 바로 잘리지 않도록 번갈아 재생한다.
+    const sounds = soundPool.current.querySelectorAll('audio');
+    let soundIndex = 0;
+    function playBead() {
+      const sound = sounds[soundIndex];
+      soundIndex = (soundIndex + 1) % sounds.length;
+      sound.currentTime = 0;
+      sound.play().catch((error) => {
+        if (error.name !== 'AbortError') console.error('염주 소리 재생 실패', error);
+      });
+    }
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let pointer = null;
     let startY = 0;
@@ -36,6 +49,7 @@ export default function Yeomju({ count, onRoll }) {
         roll.current(steps);
         recordRoll(steps);
         selected = nearest;
+        playBead();
         navigator.vibrate?.(12);
       }
       element.style.setProperty('--offset', value - nearest);
@@ -108,6 +122,7 @@ export default function Yeomju({ count, onRoll }) {
     }
     return () => {
       cancelAnimationFrame(frame);
+      for (const sound of sounds) sound.pause();
       for (const [name, handler] of Object.entries(handlers)) {
         element.removeEventListener(name, handler);
       }
@@ -116,6 +131,9 @@ export default function Yeomju({ count, onRoll }) {
 
   return (
     <section className="yeomju" aria-label="염주">
+      <div hidden ref={soundPool}>
+        {[0, 1, 2].map((id) => <audio key={id} muted={muted} src={beadSound} preload="auto" />)}
+      </div>
       <button ref={wheel} type="button" className="yeomju__wheel"
         aria-label="염주 한 알 넘기기" aria-describedby="yeomju-help">
         {positions.map((slot) => (
