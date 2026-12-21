@@ -90,6 +90,7 @@ export default function createSutraPlayer(audio) {
   audio.addEventListener('ended', reset);
   return {
     hit,
+    reset,
     dispose() {
       audio.removeEventListener('ended', reset);
       reset();

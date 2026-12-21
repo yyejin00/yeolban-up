@@ -42,13 +42,13 @@ export default function SoundDrawer({ muted, onToggle }) {
       <button className="sound__trigger" type="button" ref={trigger}
         aria-label="소리 설정" aria-expanded={open} aria-controls="sound-panel"
         onClick={() => setOpen(!open)}>
-        <Speaker muted={muted.chant && muted.background} />
+        <Speaker muted={muted.chant && muted.background && muted.effects} />
       </button>
       <div id="sound-panel" className="sound__panel" inert={!open}>
-        {Object.entries({ chant: '염불', background: '배경' }).map(([key, label]) => (
+        {Object.entries({ chant: '염불', background: '배경', effects: '효과음' }).map(([key, label]) => (
           <button key={key} type="button" aria-label={label + ' 음소거'}
             aria-pressed={muted[key]} onClick={() => onToggle(key)}
-            title={key === 'chant' ? '반야심경' : '목탁·염주·바람·풍경 소리'}>
+            title={{ chant: '반야심경', background: '바람·풍경 소리', effects: '목탁·염주 소리' }[key]}>
             <Speaker muted={muted[key]} />
             {label}
           </button>
